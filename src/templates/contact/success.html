@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block title %}Message Sent — Hot-Food{% endblock %}
+
+{% block content %}
+<section class="page-section">
+  <div class="container">
+    <div class="status-card">
+      <div class="status-icon" aria-hidden="true">&#10003;</div>
+      <p class="section-kicker">Message Received</p>
+      <h1>Success! Thank you for your message.</h1>
+      <p>Our kitchen support team has received your note and will reply shortly.</p>
+      <a href="{% url 'myapp:product_list' %}" class="btn btn-primary btn-lg">Return to Menu</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

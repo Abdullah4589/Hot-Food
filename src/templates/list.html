@@ -1,97 +1,118 @@
 {% extends 'base.html' %}
+
+{% block title %}Hot-Food Menu — Fresh Kitchen Delivery{% endblock %}
+
 {% block content %}
-<section class="offer_area">
-    <div class="container"style="height:420px; margin-bottom: 2%; margin-top: -6%;">
-      <div class="row justify-content-center">
-        <div class="offset-lg-4 col-lg-6 ml-2 text-center">
-          <div class="offer_content">
-            <h3 class="text-uppercase mb-40 mt-4">all non-veg food</h3>
-            <h2 class="text-uppercase">50% off</h2>
-            <a href="#" class="genric-btn success-border circle mb-20 mt-5">Discover Now</a>
-          </div>
-        </div>
+<section class="hero">
+  <div class="container hero-inner">
+    <div>
+      <div class="hero-eyebrow">
+        <span class="hero-tag">Limited Kitchen Offer</span>
+        <span class="delivery-badge delivery-badge--dark">
+          Est. {{ estimated_delivery|default:'25-35 min' }}
+        </span>
+      </div>
+      <h1 class="hero-title">Freshly Cooked Plates, <em>50% OFF</em> Today</h1>
+      <p class="hero-subtitle">
+        Chargrilled favorites, aromatic biriyani, wood-fired slices, and chilled house drinks delivered hot to your door.
+      </p>
+      <div class="hero-actions">
+        <a href="#menu" class="btn btn-gold btn-lg">Explore the Menu</a>
+        <button type="button" class="promo-pill" data-copy-code="HOT50">
+          <span>Use Promo Code</span>
+          <strong>HOT50</strong>
+        </button>
       </div>
     </div>
-  </section>
-      <div class="container">
-      <div class="row justify-content-center">
-        <div class="col-lg-12">
-          <div class="main_title" style="font-family: Permanent Marker; padding-left: 16px;">
-            <h2><span>Featured Hot Food</span></h2>
-          </div>
-        </div>
-      </div>
-        <div class="row flex-row-reverse">
-          <div class="col-lg-9">
-            <div class="latest_product_inner">
-              <div class="row">
-                {% for product in products %}
-                <div class="col-lg-4 col-md-6">
-                  <div class="single-product">
-                    <div class="product-img">
-                      <img class="card-img"src="{{ product.image.url }}"alt=""/>
-                    </div>
-                    <div class="product-btm">
-                      <a href="{{ product.get_absolute_url }}" class="d-block">
-                        <h4>{{ product.name }}</h4>
-                      </a>
-                      <div class="mt-3">
-                        <span class="mr-4">$ {{ product.price }}</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                {% endfor %}
-              </div>
-            </div>
-          </div>
-          <div class="col-lg-3">
-            <div class="left_sidebar_area">
-              <aside class="left_widgets p_filter_widgets">
-                <div class="l_w_title">
-                  <h3>Browse Categories</h3>
-                </div>
-                <div class="widgets_inner">
-                  <ul class="list">
-                    <li>
-                      <a href="{% url 'myapp:product_list' %}">All Foods</a>
-                    </li>
-                    {% for c in categories %}
-                    <li {% if category.slug == c.slug %}class="nav-item"{% endif %}>
-                      <a href="{{ c.get_absolute_url }}">{{ c.name }}</a>
-                    </li>
-                    {% endfor %}
-                  </ul>
-                </div>
-              </aside>
+  </div>
+</section>
 
-              <aside class="left_widgets p_filter_widgets" <style="margin-bottom: 20%">
-              </style>
-                <div class="l_w_title">
-                  <h3>Browse By Shops</h3>
-                </div>
-                <div class="widgets_inner">
-                  <ul class="list">
-                    <li>
-                      <a href="#">Apple</a>
-                    </li>
-                    <li>
-                      <a href="#">Asus</a>
-                    </li>
-                    <li class="active">
-                      <a href="#">Gionee</a>
-                    </li>
-                    <li>
-                      <a href="#">Micromax</a>
-                    </li>
-                    <li>
-                      <a href="#">Samsung</a>
-                    </li>
-                  </ul>
-                </div>
-              </aside>
-            </div>
+<section id="menu" class="menu-section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <p class="section-kicker">Chef's Selection</p>
+        <h2 class="section-title">
+          {% if category %}{{ category.name }}{% else %}Featured Hot Food{% endif %}
+        </h2>
+      </div>
+      <span class="delivery-badge">Delivery in {{ estimated_delivery|default:'25-35 min' }}</span>
+    </div>
+
+    <nav class="category-bar" aria-label="Menu categories">
+      <a
+        href="{% url 'myapp:product_list' %}"
+        class="pill {% if not category %}pill--active{% endif %}"
+      >
+        All Foods
+      </a>
+      {% for c in categories %}
+      <a
+        href="{{ c.get_absolute_url }}"
+        class="pill {% if category and category.slug == c.slug %}pill--active{% endif %}"
+      >
+        {{ c.name }}
+      </a>
+      {% endfor %}
+    </nav>
+
+    {% if products %}
+    <div class="menu-grid">
+      {% for product in products %}
+      <article class="food-card">
+        <a href="{{ product.get_absolute_url }}" class="food-card__media">
+          {% if product.image %}
+          <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy">
+          {% else %}
+          <div class="dish-placeholder" aria-hidden="true">
+            <span>{{ product.category.name }}</span>
+          </div>
+          {% endif %}
+        </a>
+
+        <div class="food-card__body">
+          <div class="food-card__meta">
+            <span class="category-chip">{{ product.category.name }}</span>
+            <span class="delivery-badge">{{ estimated_delivery|default:'25-35 min' }}</span>
+          </div>
+
+          <h3 class="food-card__title">
+            <a href="{{ product.get_absolute_url }}">{{ product.name }}</a>
+          </h3>
+
+          <p class="food-card__desc">
+            {% if product.description %}
+            {{ product.description|truncatewords:14 }}
+            {% else %}
+            Prepared fresh to order in the Hot-Food kitchen.
+            {% endif %}
+          </p>
+
+          <div class="food-card__footer">
+            <span class="price-tag">${{ product.price }}</span>
+            <form
+              action="{% url 'cart:cart_add' product.id %}"
+              method="post"
+              data-quick-add
+              data-api-url="{% url 'cart:cart_api_add' product.id %}"
+            >
+              {% csrf_token %}
+              <input type="hidden" name="quantity" value="1">
+              <input type="hidden" name="update" value="False">
+              <button type="submit" class="btn btn-primary btn-sm">Quick Add</button>
+            </form>
           </div>
         </div>
-      </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="card-panel">
+      <h3>No dishes available right now</h3>
+      <p>Please check another category or visit our full menu.</p>
+      <a href="{% url 'myapp:product_list' %}" class="btn btn-outline">View All Foods</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
 {% endblock %}

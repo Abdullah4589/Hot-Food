@@ -1,14 +1,31 @@
-from celery import task
+import logging
+
+from celery import shared_task
+from django.conf import settings
 from django.core.mail import send_mail
+
 from .models import Order
 
-@task
+logger = logging.getLogger(__name__)
+
+
+@shared_task
 def order_created(order_id):
-    """
-    send an e-mail notification when an order is
-    """
-    order = Order.objects.get(id=order_id)
-    subject = 'Order nr. {}'.format(order.id)
-    message = 'Dear {},\n\nYou have successfully placed an order.\ Your order id is {}.'.format(order.first_name,order.id)
-    mail_sent = send_mail(subject, message, 'admin@hotfood.com',[order.email])
-    return mail_sent
+    """Send an e-mail notification when an order is created."""
+    try:
+        order = Order.objects.get(id=order_id)
+    except Order.DoesNotExist:
+        logger.warning('Cannot send confirmation email; Order %s does not exist.', order_id)
+        return 0
+
+    subject = f'Order nr. {order.id}'
+    message = (
+        f'Dear {order.first_name},\n\n'
+        f'You have successfully placed an order. Your order id is {order.id}.'
+    )
+    if order.coupon_code and order.discount_percent:
+        message += (
+            f'\nPromo code {order.coupon_code} ({order.discount_percent}% off) was applied.'
+        )
+    from_email = getattr(settings, 'DEFAULT_FROM_EMAIL', '') or 'admin@hotfood.com'
+    return send_mail(subject, message, from_email, [order.email])

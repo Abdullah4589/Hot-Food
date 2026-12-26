@@ -1,86 +1,139 @@
 {% extends "base.html" %}
-{% load static %}
-{% block title %}
-Your shopping cart
-{% endblock %}
+
+{% block title %}Your Cart — Hot-Food{% endblock %}
+
 {% block content %}
-<div id="all">
-                <div id="content">
-                  <div class="container" style="margin-top: 4%; margin-bottom: 10%;">
-                    <div class="row bar">
-                      <div class="col-lg-12" style="color: black; margin-bottom: 4%;">
-                        {% with total_items=cart|length %}
-                        {% if cart|length > 0 %}
-                        <h2>You have {{ total_items }} item{{ total_items|pluralize }} in your cart</h2>
-                        {% else %}
-                        Your cart is empty.
-                        {% endif %}
-                        {% endwith %}
-                      </div>
-                      <div id="basket" class="col-lg-9">
-                        <div class="box mt-0 pb-0 no-horizontal-padding">
-                          <form method="get" action="shop-checkout1.html">
-                            <div class="table-responsive">
-                              <table class="table" style="font-family: Permanent Marker;">
-                                <thead>
-                                  <tr>
-                                    <th colspan="2">Product</th>
-                                    <th>Quantity</th>
-                                    <th>price</th>
-                                    <th colspan="2">Total</th>
-                                  </tr>
-                                </thead>
-                                <tbody>
-                                  {% for item in cart %}
-                                  {% with product=item.product %}
-                                  <tr>
-                                    <td><a href="{{ product.get_absolute_url }}"><img src="{% if product.image %}{{ product.image.url }}{% else %}{% static 'img/no_image.png' %}{% endif %}" alt="" class="img-fluid"></a></td>
-                                    <td>{{ product.name }}</td>
-                                    <td>
-                                      <form action="{% url 'cart:cart_add' product.id %}" method="post">{{ item.update_quantity_form.quantity }}
-                                      {{ item.update_quantity_form.update }}
-                                      <input type="submit" value="Update">
-                                      {% csrf_token %}
-                                      </form>
-                                    </td>
-                                    <td>${{ item.price }}</td>
-                                    <td>${{ item.total_price }}</td>
-                                    <td><a href="{% url 'cart:cart_remove' product.id %}"><i class="fa fa-trash-o"></i></a></td>
-                                  </tr>
-                                  {% endwith %}
-                                  {% endfor %}
-                                </tbody>
-                              </table>
-                            </div>
-                            <div class="box-footer d-flex justify-content-between align-items-center">
-                              <div class="left-col"><a href="{% url 'myapp:product_list' %}" class="btn btn-secondary">Continue shopping</a></div>
-                              <div class="right-col"><a href="{% url 'orders:order_create' %}" class="btn btn-secondary"><i class="fa fa-credit-card"></i> Proceed to checkout</a></div>
-                            </div>
-                          </form>
-                        </div>
+<section class="page-section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <p class="section-kicker">Review Order</p>
+        {% with total_items=cart|length %}
+        <h1 class="section-title">
+          {% if total_items > 0 %}
+          Your Cart ({{ total_items }} item{{ total_items|pluralize }})
+          {% else %}
+          Your Cart is Empty
+          {% endif %}
+        </h1>
+        {% endwith %}
+      </div>
+      <span class="delivery-badge">Delivery in {{ estimated_delivery|default:'25-35 min' }}</span>
+    </div>
 
-                      </div>
-                      <div class="col-lg-3">
-                        <div id="order-summary" class="box mt-0 mb-4 p-0">
-                          <div class="box-header mt-0">
-                            <h3>Order summary</h3>
-                          </div>
-                          <p class="text-muted">Shipping and additional costs are calculated based on the values you have entered.</p>
-                          <div class="table-responsive">
-                            <table class="table">
-                              <tbody>
-                                <tr class="total">
-                                  <td>Order Total</td>
-                                  <th>${{ cart.get_total_price }}</th>
-                                </tr>
-                              </tbody>
-                            </table>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+    {% if cart|length > 0 %}
+    <div class="two-col-layout">
+      <div class="card-panel">
+        <div class="cart-items-list">
+          {% for item in cart %}
+          {% with product=item.product %}
+          <article class="cart-row">
+            <a href="{{ product.get_absolute_url }}" class="cart-row__thumb">
+              {% if product.image %}
+              <img src="{{ product.image.url }}" alt="{{ product.name }}">
+              {% else %}
+              <div class="dish-placeholder" aria-hidden="true">Hot-Food</div>
+              {% endif %}
+            </a>
 
+            <div class="cart-row__info">
+              <h3><a href="{{ product.get_absolute_url }}">{{ product.name }}</a></h3>
+              <p class="cart-row__unit">${{ item.price }} each</p>
+            </div>
 
+            <form action="{% url 'cart:cart_add' product.id %}" method="post" class="qty-inline-form">
+              {% csrf_token %}
+              <label class="sr-only" for="{{ item.update_quantity_form.quantity.id_for_label }}">
+                Quantity for {{ product.name }}
+              </label>
+              {{ item.update_quantity_form.quantity }}
+              {{ item.update_quantity_form.update }}
+              <button type="submit" class="btn btn-outline btn-sm">Update</button>
+            </form>
+
+            <div class="cart-row__total">${{ item.total_price }}</div>
+
+            <div>
+              <a
+                href="{% url 'cart:cart_remove' product.id %}"
+                class="btn btn-ghost btn-sm"
+                aria-label="Remove {{ product.name }} from cart"
+              >
+                Remove
+              </a>
+            </div>
+          </article>
+          {% endwith %}
+          {% endfor %}
+        </div>
+
+        <div style="margin-top: 1.5rem; display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: space-between;">
+          <a href="{% url 'myapp:product_list' %}" class="btn btn-outline">Continue Shopping</a>
+          <a href="{% url 'orders:order_create' %}" class="btn btn-primary">Proceed to Checkout</a>
+        </div>
+      </div>
+
+      <aside class="summary-card">
+        <h2>Order Summary</h2>
+        <p class="field-help">Freshly cooked upon confirmation. Estimated arrival: {{ estimated_delivery|default:'25-35 min' }}.</p>
+
+        <div class="coupon-box">
+          <form data-coupon-form data-coupon-url="{% url 'cart:cart_api_coupon' %}">
+            <label for="cart-coupon-input"><strong>Promo Code</strong> (try <code>HOT50</code>)</label>
+            <div class="coupon-row">
+              <input
+                id="cart-coupon-input"
+                type="text"
+                name="code"
+                value="{{ cart.coupon_code|default:'' }}"
+                placeholder="HOT50"
+                autocomplete="off"
+              >
+              <button type="submit" class="btn btn-outline btn-sm">Apply</button>
+              {% if cart.coupon_code %}
+              <button
+                type="button"
+                class="btn btn-ghost btn-sm"
+                data-cart-coupon-clear
+                data-coupon-url="{% url 'cart:cart_api_coupon' %}"
+              >
+                Clear
+              </button>
+              {% endif %}
+            </div>
+            <p hidden data-coupon-feedback aria-live="polite"></p>
+          </form>
+        </div>
+
+        <div class="summary-lines">
+          <div class="summary-line">
+            <span>Subtotal</span>
+            <strong>${{ cart.get_total_price|floatformat:2 }}</strong>
+          </div>
+          {% if cart.get_discount %}
+          <div class="summary-line summary-line--discount">
+            <span>Promo ({{ cart.coupon_code }} -{{ cart.get_discount_percent }}%)</span>
+            <strong>-${{ cart.get_discount|floatformat:2 }}</strong>
+          </div>
+          {% endif %}
+          <div class="summary-line summary-line--total">
+            <span>Total</span>
+            <strong>${% if cart.get_discount %}{{ cart.get_total_price_after_discount|floatformat:2 }}{% else %}{{ cart.get_total_price|floatformat:2 }}{% endif %}</strong>
+          </div>
+        </div>
+
+        <a href="{% url 'orders:order_create' %}" class="btn btn-primary btn-lg btn-block">
+          Proceed to Checkout
+        </a>
+      </aside>
+    </div>
+    {% else %}
+    <div class="status-card">
+      <h2>Nothing in your basket yet</h2>
+      <p>Explore our kitchen menu for hot biriyani, chargrilled burgers, sourdough pizza, and chilled drinks.</p>
+      <a href="{% url 'myapp:product_list' %}" class="btn btn-primary btn-lg">Browse Menu</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
 {% endblock %}

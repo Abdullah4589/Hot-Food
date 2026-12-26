@@ -1,67 +1,89 @@
 {% extends 'base.html' %}
+
+{% block title %}Contact Us — Hot-Food{% endblock %}
+
 {% block content %}
-{% load crispy_forms_tags %}
-
-<section class="section_gap" style="margin-top: -20px;">
-    <div class="container">
-      <div class="row">
-        <div class="col-12">
-          <h2 class="contact-title">Get in Touch :</h2>
-        </div>
-        <div class="col-lg-8 mb-4 mb-lg-0">
-          <form class="form-contact contact_form" action="contact_process.php" method="post" id="contactForm" novalidate="novalidate">
-            {% csrf_token %}
-            <div class="row">
-              <div class="col-12">
-                <div class="form-group">
-                    {{ form.message|as_crispy_field }}
-                </div>
-              </div>
-              <div class="col-sm-6">
-                <div class="form-group">
-                    {{ form.name|as_crispy_field }}
-                </div>
-              </div>
-              <div class="col-sm-6">
-                <div class="form-group">
-                    {{ form.from_email|as_crispy_field }}
-                </div>
-              </div>
-              <div class="col-12">
-                <div class="form-group">
-                    {{ form.subject|as_crispy_field }}
-                </div>
-              </div>
-            </div>
-            <div class="form-group mt-lg-3">
-              <button type="submit" class="main_btn">Send Message</button>
-            </div>
-          </form>
-        </div>
-
-        <div class="col-lg-4" style="margin-top: 30px;">
-          <div class="media contact-info">
-
-            <div class="media-body">
-              <h3>Kolkata, India.</h3>
-              <p>Rosemead, CA 91770</p>
-            </div>
-          </div>
-          <div class="media contact-info">
-            <div class="media-body">
-              <h3><a href="tel:454545654">00 (440) 9865 562</a></h3>
-              <p>Mon to Fri 9am to 6pm</p>
-            </div>
-          </div>
-          <div class="media contact-info">
-            <div class="media-body">
-              <h3><a href="mailto:support@colorlib.com">contact@shyam999.site</a></h3>
-              <p>Send us your query anytime!</p>
-            </div>
-          </div>
-        </div>
+<section class="page-section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <p class="section-kicker">We're Here to Help</p>
+        <h1 class="section-title">Get in Touch</h1>
       </div>
+      <span class="delivery-badge">Kitchen hours: Daily 10am &ndash; 11pm</span>
     </div>
-  </section>
 
+    <div class="two-col-layout">
+      <div class="card-panel">
+        <form class="contact-form" action="{% url 'contact:email' %}" method="post">
+          {% csrf_token %}
+
+          {% if form.non_field_errors %}
+          <ul class="field-errors">
+            {% for error in form.non_field_errors %}
+            <li>{{ error }}</li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+
+          <div class="form-grid-2">
+            <div class="field-group">
+              <label for="{{ form.name.id_for_label }}">Your name</label>
+              {{ form.name }}
+              {% if form.name.errors %}
+              <ul class="field-errors">{% for e in form.name.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+              {% endif %}
+            </div>
+
+            <div class="field-group">
+              <label for="{{ form.from_email.id_for_label }}">Email address</label>
+              {{ form.from_email }}
+              {% if form.from_email.errors %}
+              <ul class="field-errors">{% for e in form.from_email.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="{{ form.subject.id_for_label }}">Subject</label>
+            {{ form.subject }}
+            {% if form.subject.errors %}
+            <ul class="field-errors">{% for e in form.subject.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+            {% endif %}
+          </div>
+
+          <div class="field-group">
+            <label for="{{ form.message.id_for_label }}">Message</label>
+            {{ form.message }}
+            {% if form.message.errors %}
+            <ul class="field-errors">{% for e in form.message.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+            {% endif %}
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg">Send Message</button>
+        </form>
+      </div>
+
+      <aside class="summary-card">
+        <h2>Hot-Food Kitchen</h2>
+        <div class="contact-info-list" style="margin-top: 1rem;">
+          <div class="contact-info-item">
+            <h3>Kitchen Location</h3>
+            <p>Kolkata, India &amp; Rosemead, CA 91770</p>
+          </div>
+          <div class="contact-info-item">
+            <h3>Phone Support</h3>
+            <p><a href="tel:454545654">00 (440) 9865 562</a></p>
+            <p>Mon to Fri, 9am &ndash; 6pm</p>
+          </div>
+          <div class="contact-info-item">
+            <h3>Email</h3>
+            <p><a href="mailto:support@hotfood.local">support@hotfood.local</a></p>
+            <p>Send us your question anytime.</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
 {% endblock %}

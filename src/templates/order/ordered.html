@@ -1,20 +1,38 @@
 {% extends "base.html" %}
-{% block title %}
-Thank you
-{% endblock %}
+
+{% block title %}Order Confirmed — Hot-Food{% endblock %}
+
 {% block content %}
+<section class="page-section">
+  <div class="container">
+    <div class="status-card">
+      <div class="status-icon" aria-hidden="true">&#10003;</div>
+      <p class="section-kicker">Order Confirmed</p>
+      <h1>Thank You, {{ order.first_name }}!</h1>
+      <p>
+        Your order has been successfully completed. Your order number is
+        <strong>#{{ order.id }}</strong>.
+      </p>
 
-
-<!-- Full Page Image Header with Vertically Centered Content -->
-<header class="masthead">
-  <div class="container h-100" style="margin-bottom: 24%;">
-    <div class="row h-100 align-items-center">
-      <div class="col-12 text-center" style:padding-top:100px;>
-        <h1 class="font-weight-light"><br><br><br><br><br><br><br>Thank You</h1><br>
-        <p class="lead">Your order has been successfully completed. Your order number is<strong>{{ order.id }}</strong>.<br><br><br><br><br><br><br><br></p>
+      <div class="summary-lines" style="text-align: left; max-width: 400px; margin: 1.5rem auto;">
+        <div class="summary-line">
+          <span>Estimated delivery</span>
+          <strong>{{ estimated_delivery|default:'25-35 min' }}</strong>
+        </div>
+        {% if order.discount_percent %}
+        <div class="summary-line summary-line--discount">
+          <span>Promo ({{ order.coupon_code }} -{{ order.discount_percent }}%)</span>
+          <strong>-${{ order.get_discount|floatformat:2 }}</strong>
+        </div>
+        {% endif %}
+        <div class="summary-line summary-line--total">
+          <span>Total Charged</span>
+          <strong>${{ order.get_total_cost|floatformat:2 }}</strong>
+        </div>
       </div>
+
+      <a href="{% url 'myapp:product_list' %}" class="btn btn-primary btn-lg">Back to Menu</a>
     </div>
   </div>
-</header>
-
+</section>
 {% endblock %}

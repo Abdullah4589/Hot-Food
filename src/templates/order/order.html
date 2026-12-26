@@ -1,59 +1,133 @@
 {% extends "base.html" %}
+
+{% block title %}Checkout — Hot-Food{% endblock %}
+
 {% block content %}
-{% load crispy_forms_tags %}
-
-
-<div id="all" style="margin-top: 4%; margin-bottom: 6%;">
-      <div id="content">
-        <div class="container">
-          <div class="row">
-            <div id="checkout" class="col-lg-9">
-              <div class="box border-bottom-0">
-                <form action="." method="post" class="order-form">
-
-                  <div class="content">
-                    <div class="row">
-                      <div class="col-sm-6" style="margin-left: 26%; margin-right: 30%; margin-top: 2%;">
-                        <div class="form-group">
-                          <h2>Provide Your Information:</h2>
-                          {{ form|crispy }}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="box-footer d-flex flex-wrap align-items-center justify-content-between">
-                    <div class="right-col">
-                      {% csrf_token %}
-                      <button type="submit" class="genric-btn success-border circle mb-20 mt-3" style="margin-bottom: 8%; margin-left: 250px; margin-right: 14px;">Continue to Delivery</button>
-                      <button type="submit" class="genric-btn success circle mb-20 mt-5">Continue to Delivery</button>
-                    </div>
-                  </div>
-                </form>
-
-              </div>
-            </div>
-            <div class="col-lg-3">
-              <div id="order-summary" class="box mb-4 p-0">
-                <div class="box-header mt-0">
-                  <h3>Order summary</h3>
-                </div>
-                <p class="text-muted text-small">Shipping and additional costs are calculated based on the values you have entered.</p>
-                <div class="table-responsive">
-                  <table class="table">
-                    <tbody>
-
-                      <tr class="total">
-                        <td>Total</td>
-                        <th>${{ cart.get_total_price }}</th>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+<section class="page-section">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <p class="section-kicker">Final Step</p>
+        <h1 class="section-title">Delivery &amp; Checkout</h1>
       </div>
+      <span class="delivery-badge">Estimated delivery: {{ estimated_delivery|default:'25-35 min' }}</span>
     </div>
 
+    <div class="two-col-layout">
+      <div class="card-panel">
+        <h2>Delivery Details</h2>
+        <p class="field-help">Enter your delivery address and optional promo code below.</p>
+
+        <form action="{% url 'orders:order_create' %}" method="post" class="order-form">
+          {% csrf_token %}
+
+          {% if form.non_field_errors %}
+          <ul class="field-errors">
+            {% for error in form.non_field_errors %}
+            <li>{{ error }}</li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+
+          <div class="form-grid-2">
+            <div class="field-group">
+              <label for="{{ form.first_name.id_for_label }}">First name</label>
+              {{ form.first_name }}
+              {% if form.first_name.errors %}
+              <ul class="field-errors">{% for e in form.first_name.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+              {% endif %}
+            </div>
+
+            <div class="field-group">
+              <label for="{{ form.last_name.id_for_label }}">Last name</label>
+              {{ form.last_name }}
+              {% if form.last_name.errors %}
+              <ul class="field-errors">{% for e in form.last_name.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="{{ form.email.id_for_label }}">Email</label>
+            {{ form.email }}
+            {% if form.email.errors %}
+            <ul class="field-errors">{% for e in form.email.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+            {% endif %}
+          </div>
+
+          <div class="field-group">
+            <label for="{{ form.address.id_for_label }}">Street address</label>
+            {{ form.address }}
+            {% if form.address.errors %}
+            <ul class="field-errors">{% for e in form.address.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+            {% endif %}
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field-group">
+              <label for="{{ form.postal_code.id_for_label }}">Postal code</label>
+              {{ form.postal_code }}
+              {% if form.postal_code.errors %}
+              <ul class="field-errors">{% for e in form.postal_code.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+              {% endif %}
+            </div>
+
+            <div class="field-group">
+              <label for="{{ form.city.id_for_label }}">City</label>
+              {{ form.city }}
+              {% if form.city.errors %}
+              <ul class="field-errors">{% for e in form.city.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+              {% endif %}
+            </div>
+          </div>
+
+          {% if form.coupon_code %}
+          <div class="field-group">
+            <label for="{{ form.coupon_code.id_for_label }}">Promo code (optional)</label>
+            {{ form.coupon_code }}
+            <span class="field-help">Have a code like <strong>HOT50</strong>? Enter it here for instant savings.</span>
+            {% if form.coupon_code.errors %}
+            <ul class="field-errors">{% for e in form.coupon_code.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+            {% endif %}
+          </div>
+          {% endif %}
+
+          <div style="margin-top: 1.25rem;">
+            <button type="submit" class="btn btn-primary btn-lg btn-block">Place Order</button>
+          </div>
+        </form>
+      </div>
+
+      <aside class="summary-card">
+        <h2>Order Summary</h2>
+        <div class="summary-lines">
+          {% for item in cart %}
+          <div class="summary-line">
+            <span>{{ item.quantity }} &times; {{ item.product.name }}</span>
+            <strong>${{ item.total_price }}</strong>
+          </div>
+          {% endfor %}
+
+          <div class="summary-line" style="padding-top: 0.65rem; border-top: 1px solid var(--border-warm);">
+            <span>Subtotal</span>
+            <strong>${{ cart.get_total_price|floatformat:2 }}</strong>
+          </div>
+
+          {% if cart.get_discount %}
+          <div class="summary-line summary-line--discount">
+            <span>Promo ({{ cart.coupon_code }} -{{ cart.get_discount_percent }}%)</span>
+            <strong>-${{ cart.get_discount|floatformat:2 }}</strong>
+          </div>
+          {% endif %}
+
+          <div class="summary-line summary-line--total">
+            <span>Total</span>
+            <strong>${% if cart.get_discount %}{{ cart.get_total_price_after_discount|floatformat:2 }}{% else %}{{ cart.get_total_price|floatformat:2 }}{% endif %}</strong>
+          </div>
+        </div>
+        <div class="delivery-badge">Delivery window: {{ estimated_delivery|default:'25-35 min' }}</div>
+      </aside>
+    </div>
+  </div>
+</section>
 {% endblock %}

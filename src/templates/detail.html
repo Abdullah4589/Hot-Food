@@ -1,43 +1,66 @@
 {% extends 'base.html' %}
+
+{% block title %}{{ product.name }} — Hot-Food{% endblock %}
+
 {% block content %}
-{% load crispy_forms_tags %}
-    <div class="product_image_area"style="margin-bottom: 35%;">
-      <div class="container">
-        <div class="row s_product_inner">
-          <div class="col-lg-6"style="margin-bottom: 15%;">
-            <div class="s_product_img" style="padding-top: 15px;">
-              <div id="carouselExampleIndicators" class="carousel slide" data-ride="carousel">
-                <div class="carousel-inner">
-                  <div class="carousel-item active">
-                    <img class="d-block w-100" src="{{ product.image.url }}" alt="First slide"/>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="col-lg-5 offset-lg-1">
-            <form action="{% url 'cart:cart_add' product.id %}" method="post">
-              <div class="s_product_text">
-                <h3>{{ product.name }}</h3>
-                <h2>$ {{ product.price }}</h2>
-                <ul class="list">
-                  <li>
-                    <a class="active" href="#">
-                      <span>Category</span> : ${{ product.category }}</a
-                    >
-                  </li>
-                  <li>
-                    <a href="#"> <span>Availibility</span> : In Stock</a>
-                  </li>
-                </ul>
-                    <div class="card_area"style="margin-top: 8%; ">
-                        {{ cart_product_form|crispy }}
-                        {% csrf_token %}
-                        <button class="btn btn-ordinary" style="margin-left: 20px; margin-top: -20px;" input type="submit""><h3>Add to Cart</h3></button>
-                    </div>
-            </form>
-          </div>
+<section class="page-section">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="{% url 'myapp:product_list' %}">Menu</a>
+      <span aria-hidden="true">/</span>
+      <a href="{{ product.category.get_absolute_url }}">{{ product.category }}</a>
+      <span aria-hidden="true">/</span>
+      <span>{{ product.name }}</span>
+    </nav>
+
+    <div class="detail-grid">
+      <div class="detail-media">
+        {% if product.image %}
+        <img src="{{ product.image.url }}" alt="{{ product.name }}">
+        {% else %}
+        <div class="dish-placeholder dish-placeholder--lg" role="img" aria-label="{{ product.name }}">
+          <span>{{ product.category }}</span>
         </div>
+        {% endif %}
+      </div>
+
+      <div class="detail-panel">
+        <div class="detail-badges">
+          <a href="{{ product.category.get_absolute_url }}" class="category-chip">{{ product.category }}</a>
+          <span class="delivery-badge">Delivery in {{ estimated_delivery|default:'25-35 min' }}</span>
+          <span class="delivery-badge">
+            {% if product.available %}In Stock{% else %}Unavailable{% endif %}
+          </span>
+        </div>
+
+        <h1 class="detail-title">{{ product.name }}</h1>
+        <p class="detail-price">${{ product.price }}</p>
+
+        <div class="detail-desc">
+          {% if product.description %}
+          {{ product.description|linebreaks }}
+          {% else %}
+          <p>Freshly prepared to order with house spices and quality ingredients.</p>
+          {% endif %}
+        </div>
+
+        <form
+          action="{% url 'cart:cart_add' product.id %}"
+          method="post"
+          class="detail-add-form"
+          data-detail-add
+          data-api-url="{% url 'cart:cart_api_add' product.id %}"
+        >
+          {% csrf_token %}
+          <div class="field-group" style="margin-bottom: 0; min-width: 120px;">
+            <label for="{{ cart_product_form.quantity.id_for_label }}">Quantity</label>
+            {{ cart_product_form.quantity }}
+          </div>
+          {{ cart_product_form.update }}
+          <button type="submit" class="btn btn-primary btn-lg">Add to Cart</button>
+        </form>
       </div>
     </div>
+  </div>
+</section>
 {% endblock %}
